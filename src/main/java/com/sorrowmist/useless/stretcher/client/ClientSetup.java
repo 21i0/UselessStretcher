@@ -73,6 +73,8 @@ public final class ClientSetup {
         event.register(StretcherKeyBindings.STANDALONE_TELEPORT);
         event.register(StretcherKeyBindings.WONDROUS_STAFF_MODE);
         event.register(StretcherKeyBindings.WONDROUS_STAFF_TIME_STOP);
-        event.register(StretcherKeyBindings.TWO_I_REMOTE_RECLAIM);
+        if (StretcherKeyBindings.TWO_I_REMOTE_RECLAIM != null) {
+            event.register(StretcherKeyBindings.TWO_I_REMOTE_RECLAIM);
+        }
     }
 }

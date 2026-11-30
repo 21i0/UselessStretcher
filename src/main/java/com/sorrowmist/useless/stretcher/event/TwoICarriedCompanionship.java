@@ -1,6 +1,7 @@
 package com.sorrowmist.useless.stretcher.event;
 
 import com.sorrowmist.useless.stretcher.UselessStretcherMod;
+import com.sorrowmist.useless.stretcher.config.StretcherConfig;
 import com.sorrowmist.useless.stretcher.content.entity.TwoIDollMemory;
 import com.sorrowmist.useless.stretcher.content.entity.TwoICompanionshipData;
 import com.sorrowmist.useless.stretcher.compat.TwoICuriosCompat;
@@ -46,8 +47,12 @@ public final class TwoICarriedCompanionship {
         var data = TwoICompanionshipData.get(player.serverLevel().getServer());
         var sample = data.sample(id, memory, time);
         if (sample.awarded()) {
-            stack.set(StretcherComponents.TWO_I_BOND.get(), Math.min(100, TwoIDollItem.getBond(stack) + 1));
-            player.displayClientMessage(Component.translatable("msg.useless_stretcher.two_i.companionship"), true);
+            int before = TwoIDollItem.getBond(stack);
+            int after = Math.min(100, before + StretcherConfig.dollBondGain());
+            if (after > before) {
+                stack.set(StretcherComponents.TWO_I_BOND.get(), after);
+                player.displayClientMessage(Component.translatable("msg.useless_stretcher.two_i.companionship", after - before), true);
+            }
         }
     }
 }

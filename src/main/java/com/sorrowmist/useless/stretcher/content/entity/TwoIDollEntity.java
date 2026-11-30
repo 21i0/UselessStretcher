@@ -123,7 +123,6 @@ public final class TwoIDollEntity extends PathfinderMob {
             "mekanism:ultimate_induction_cell",
             "mekanism:ultimate_induction_provider",
             "pneumaticcraft:micromissiles",
-            "minecraft:dragon_egg",
             "minecraft:heart_of_the_sea",
             "minecraft:echo_shard",
             "minecraft:nether_star",
@@ -359,9 +358,11 @@ public final class TwoIDollEntity extends PathfinderMob {
         interaction = merged.interaction();
         lastCompanionSample = merged.lastCompanionSample();
         if (sample.awarded()) {
-            changeBond(1);
-            owner.displayClientMessage(Component.translatable("msg.useless_stretcher.two_i.companionship"), true);
-            Network.updateTwoIDialogue(owner, getId(), canInvite(), giftScore);
+            int gained = changeBond(StretcherConfig.dollBondGain());
+            if (gained > 0) {
+                owner.displayClientMessage(Component.translatable("msg.useless_stretcher.two_i.companionship", gained), true);
+                Network.updateTwoIDialogue(owner, getId(), canInvite(), giftScore);
+            }
         }
     }
 
@@ -492,8 +493,10 @@ public final class TwoIDollEntity extends PathfinderMob {
         return Math.max(MIN_BOND, Math.min(MAX_BOND, score));
     }
 
-    private void changeBond(int delta) {
-        giftScore = clampBond(giftScore + delta);
+    private int changeBond(int delta) {
+        int previous = giftScore;
+        giftScore = clampBond(previous + delta);
+        return giftScore - previous;
     }
 
     @Override
@@ -819,7 +822,7 @@ public final class TwoIDollEntity extends PathfinderMob {
         refreshInteractionDay();
         boolean rewarded = interaction.pats() < 1;
         if (rewarded) {
-            changeBond(1);
+            changeBond(StretcherConfig.dollBondGain());
             interaction = new TwoIDollMemory.Interaction(interaction.day(), interaction.pats() + 1,
                     interaction.talks(), interaction.stories(), interaction.companionship(), interaction.companionTicks(),
                     interaction.lastChat(), interaction.lastGift(), interaction.repeatedGift(), interaction.gifts());
@@ -892,7 +895,7 @@ public final class TwoIDollEntity extends PathfinderMob {
             return;
         }
         boolean specialGift = isSpecialGift(stack);
-        int bondChange = giftBondChange(stack);
+        int bondChange = giftBondChange(stack, specialGift);
         refreshInteractionDay();
         // Precious gifts have no cooldown or daily limit; the budget is for ordinary gifts only.
         if (!specialGift && bondChange > 0 && interaction.gifts() >= 1) {
@@ -919,16 +922,18 @@ public final class TwoIDollEntity extends PathfinderMob {
         interaction = new TwoIDollMemory.Interaction(interaction.day(), interaction.pats(),
                 interaction.talks(), interaction.stories(), interaction.companionship(), interaction.companionTicks(),
                 interaction.lastChat(), giftId, repetitions, !specialGift && bondChange > 0 ? 1 : interaction.gifts());
-        changeBond(bondChange);
+        int gained = changeBond(bondChange);
         if (!specialGift) giftCooldown = GIFT_COOLDOWN_TICKS;
         playPoseAction(ACTION_RECEIVE_GIFT);
-        setBubbleText("msg.useless_stretcher.two_i.gift." + (bondChange > 0 ? "liked" : "disliked"),
-                Math.abs(bondChange), giftScore, MAX_BOND);
-        player.displayClientMessage(bondChange == 0
-                ? Component.translatable("msg.useless_stretcher.two_i.gift.neutral", giftScore, MAX_BOND)
-                : Component.translatable("msg.useless_stretcher.two_i.gift." + (bondChange > 0 ? "liked" : "disliked"),
-                        Math.abs(bondChange), giftScore, MAX_BOND), true);
-        if (repeated) player.displayClientMessage(Component.translatable("msg.useless_stretcher.two_i.gift_repeated"), false);
+        if (gained == 0) {
+            String key = "msg.useless_stretcher.two_i.gift.neutral";
+            setBubbleText(key, giftScore, MAX_BOND);
+            player.displayClientMessage(Component.translatable(key, giftScore, MAX_BOND), true);
+        } else {
+            String key = gained > 0 ? "msg.useless_stretcher.two_i.gift.liked" : "msg.useless_stretcher.two_i.gift.disliked";
+            setBubbleText(key, Math.abs(gained), giftScore, MAX_BOND);
+            player.displayClientMessage(Component.translatable(key, Math.abs(gained), giftScore, MAX_BOND), true);
+        }
         Network.updateTwoIDialogue(player, getId(), canInvite(), giftScore);
     }
 
@@ -956,7 +961,7 @@ public final class TwoIDollEntity extends PathfinderMob {
             line = random.nextInt(4) == 0 ? (giftScore < 0 ? 34 : giftScore >= 70 ? 38 : 30) + random.nextInt(4)
                     : random.nextInt(30);
         } while (line == interaction.lastChat());
-        int bondChange = interaction.talks() < 2 ? 1 : 0;
+        int bondChange = interaction.talks() < 2 ? StretcherConfig.dollBondGain() : 0;
         changeBond(bondChange);
         interaction = new TwoIDollMemory.Interaction(interaction.day(), interaction.pats(),
                 Math.min(2, interaction.talks() + 1), interaction.stories(), interaction.companionship(),
@@ -975,21 +980,15 @@ public final class TwoIDollEntity extends PathfinderMob {
         return key != null && SPECIAL_GIFTS.contains(key.toString());
     }
 
-    private static int giftBondChange(ItemStack stack) {
-        if (isSpecialGift(stack)) return 5;
+    private static int giftBondChange(ItemStack stack, boolean specialGift) {
+        if (specialGift) return StretcherConfig.dollPreciousGiftBondGain();
         ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (key == null) return 0;
         String path = key.getPath().toLowerCase(Locale.ROOT);
         if (path.contains("ginger")) return -6;
         if (path.contains("roach") || path.contains("cockroach")) return -5;
         if (isBugGift(path)) return -2;
-        if (path.contains("flower") || path.contains("cookie") || path.contains("cake")
-                || path.contains("honey") || path.contains("berry") || path.contains("berries") || path.contains("sweet")
-                || path.contains("chocolate") || path.contains("candy")) return 1;
-        if (Set.of("minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot",
-                "minecraft:netherite_ingot", "minecraft:golden_apple", "minecraft:enchanted_golden_apple")
-                .contains(key.toString())) return 1;
-        return 1;
+        return StretcherConfig.dollBondGain();
     }
 
     private static boolean isCockroachGift(ItemStack stack) {
@@ -1274,7 +1273,7 @@ public final class TwoIDollEntity extends PathfinderMob {
                     interaction.talks(), interaction.stories() + 1, interaction.companionship(),
                     interaction.companionTicks(), interaction.lastChat(), interaction.lastGift(), interaction.repeatedGift(), interaction.gifts());
         }
-        changeBond(delta);
+        changeBond(delta > 0 ? StretcherConfig.dollBondGain() : delta);
         talkCooldown = Math.max(talkCooldown, TALK_COOLDOWN_TICKS);
         if (session.finished()) TwoIStoryData.get(player.serverLevel().getServer()).complete(player.getUUID(), session.chapter());
         getLookControl().setLookAt(player, 45.0F, 45.0F);

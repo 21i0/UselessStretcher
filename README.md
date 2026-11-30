@@ -11,7 +11,13 @@
 An addon for **Useless Mod**: a wildcard mold block, remote pattern delivery,
 native **4096** pattern slots in Useless Mod 2.4.6+, and a time-acceleration staff.
 
-## 1.6.4
+## 1.6.8
+
+飞行中的双腿恢复原版走路动作。普通担架杖、本体造化杖和穿墙使用原有的水平位移记录，兼容 Data Energistics 对原版步态状态的清零。
+
+从 1.6.4 升级也会获得手杖重复考古、2i 好感增量配置和两种玩偶的回收键兼容。客户端和服务端请替换为同一份 `useless_stretcher-1.21.1-1.6.8.jar`。详见 [1.6.8 更新说明](changelog-1.6.8.txt) 与 [发布验证记录](verification/1.6.8-build-provenance.md)。
+
+## 1.6.4（历史版本）
 
 正式文件为 `useless_stretcher-1.21.1-1.6.4.jar`，网络协议 23；客户端与服务端同时更新。适配无用之物 `1.21.1-2.4.6.6`、AE2 `19.2.19`、JEI `19.70.0.469` 和 mezz_config `0.7.1`。新增精确版本门控，保留目录分批构建、适配器隔离、总成装入时的独立样板快照和胶囊重力方块稳定机制。
 

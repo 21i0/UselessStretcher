@@ -6,8 +6,10 @@ import com.sorrowmist.useless.stretcher.network.Network;
 import com.sorrowmist.useless.stretcher.mixin.EntityNoPhysicsAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +29,7 @@ public final class StaffPhaseManager {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             State state = state(player);
             applyNoPhysics(player, state.phase());
+            StaffFlightStrideState.update(player, state.phase());
             State previous = LAST_SENT.put(player.getUUID(), state);
             if (!state.equals(previous)) Network.sendStaffPhaseState(player, state.phase(), state.interaction());
         }
@@ -77,11 +80,30 @@ public final class StaffPhaseManager {
         return state.phase() && !state.interaction();
     }
 
+    /** Phase is stricter than noPhysics: unrelated movement modes keep their own pose rules. */
+    public static boolean ignoresMovementCollision(Player player) {
+        return noPhysics(player) && isActive(player);
+    }
+
+    private static boolean isActive(Player player) {
+        return player.isAlive() && !player.isSpectator() && state(player).phase();
+    }
+
+    private static AABB standingBounds(Player player) {
+        return player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+    }
+
     /** Called after vanilla resets noPhysics, before movement on both sides. */
     public static void movementTick(Player player) {
         var abilities = player.getAbilities();
-        if (state(player).phase() && player.isAlive() && !player.isSpectator()) {
+        if (isActive(player)) {
             var flight = FLIGHT.computeIfAbsent(player, p -> {
+                // Vanilla retains a small downward velocity even on a floor.
+                // On entry that velocity would carry a new flier through it.
+                if (!abilities.flying) {
+                    var motion = p.getDeltaMovement();
+                    p.setDeltaMovement(motion.x, 0.0, motion.z);
+                }
                 var saved = player.getPersistentData();
                 if (!player.level().isClientSide() && saved.contains(FLIGHT_SNAPSHOT)) {
                     var tag = saved.getCompound(FLIGHT_SNAPSHOT);
@@ -94,7 +116,7 @@ public final class StaffPhaseManager {
                 }
                 return new FlightState(abilities.mayfly, abilities.flying);
             });
-            if (flight.safeTick != player.level().getGameTime() && player.level().noCollision(player, player.getBoundingBox())) {
+            if (flight.safeTick != player.level().getGameTime() && player.level().noCollision(player, standingBounds(player))) {
                 flight.safe = player.position();
                 flight.dimension = player.level().dimension();
             }
@@ -103,6 +125,12 @@ public final class StaffPhaseManager {
             abilities.flying = true;
             if (player instanceof ServerPlayer serverPlayer) applyNoPhysics(serverPlayer, true);
             else setNoPhysics(player, true);
+            // Entity.move's noPhysics branch does not refresh these flags. A stale
+            // horizontal collision can otherwise keep interrupting sprint flight.
+            player.horizontalCollision = false;
+            player.minorHorizontalCollision = false;
+            player.verticalCollision = false;
+            player.verticalCollisionBelow = false;
             player.setOnGround(false);
             player.fallDistance = 0;
         } else {
@@ -122,10 +150,11 @@ public final class StaffPhaseManager {
             }
             if (player instanceof ServerPlayer serverPlayer) {
                 com.sorrowmist.useless.event.EventHandler.applyBeefToolFlightNow(player);
-                if (!player.level().noCollision(player, player.getBoundingBox())
+                AABB standing = standingBounds(player);
+                if (!player.level().noCollision(player, standing)
                         && flight.safe != null && player.level().dimension().equals(flight.dimension)
                         && player.level().hasChunkAt(net.minecraft.core.BlockPos.containing(flight.safe))
-                        && player.level().noCollision(player, player.getBoundingBox().move(flight.safe.subtract(player.position())))) {
+                        && player.level().noCollision(player, standing.move(flight.safe.subtract(player.position())))) {
                     serverPlayer.connection.teleport(flight.safe.x, flight.safe.y, flight.safe.z,
                             player.getYRot(), player.getXRot());
                 }

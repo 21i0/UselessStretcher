@@ -41,23 +41,23 @@ public final class TwoIInteractionChecks {
             check(doll.patBy(owner) && doll.getGiftScore() == 1, "second pat still animates without reward");
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHER_STAR, 3));
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == 6 && owner.getMainHandItem().getCount() == 2, "precious gift grants five");
+            check(doll.getGiftScore() == 3 && owner.getMainHandItem().getCount() == 2, "precious gift grants two by default");
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == 11 && owner.getMainHandItem().getCount() == 1, "consecutive precious gifts each grant five");
+            check(doll.getGiftScore() == 5 && owner.getMainHandItem().getCount() == 1, "consecutive precious gifts each grant two by default");
             ItemStack saved = doll.toDollItem();
             check(saved.get(StretcherComponents.TWO_I_MEMORY.get()).interaction().gifts() == 0
                     && saved.get(StretcherComponents.TWO_I_MEMORY.get()).cooldowns().gift() == 0,
                     "precious gifts neither spend the ordinary budget nor start its cooldown");
             doll.restoreFromItem(ItemStack.parse(level.registryAccess(), saved.save(level.registryAccess())).orElseThrow());
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == 16 && owner.getMainHandItem().isEmpty(), "encoded item restoration preserves unlimited precious gifts");
+            check(doll.getGiftScore() == 7 && owner.getMainHandItem().isEmpty(), "encoded item restoration preserves unlimited precious gifts");
 
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKIE, 2));
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == 17 && owner.getMainHandItem().getCount() == 1,
+            check(doll.getGiftScore() == 8 && owner.getMainHandItem().getCount() == 1,
                     "ordinary gift still works immediately after precious gifts");
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == 17 && owner.getMainHandItem().isEmpty()
+            check(doll.getGiftScore() == 8 && owner.getMainHandItem().isEmpty()
                             && doll.getBubbleText().equals("msg.useless_stretcher.two_i.gift_daily_limit"),
                     "ordinary daily cap accepts gift with synchronized no-bond bubble");
             saved = doll.toDollItem();
@@ -75,7 +75,7 @@ public final class TwoIInteractionChecks {
             int before = doll.getGiftScore();
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHER_STAR, 2));
             doll.acceptGift(owner); doll.acceptGift(owner);
-            check(doll.getGiftScore() == before + 10 && owner.getMainHandItem().isEmpty(),
+            check(doll.getGiftScore() == before + 4 && owner.getMainHandItem().isEmpty(),
                     "precious gifts bypass both an active ordinary cooldown and spent daily budget");
             saved = doll.toDollItem();
             check(saved.get(StretcherComponents.TWO_I_MEMORY.get()).interaction().gifts() == 1
@@ -86,12 +86,12 @@ public final class TwoIInteractionChecks {
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHER_STAR));
             before = doll.getGiftScore();
             doll.acceptGift(owner);
-            check(doll.getGiftScore() == before + 5 && owner.getMainHandItem().isEmpty(),
+            check(doll.getGiftScore() == before + 2 && owner.getMainHandItem().isEmpty(),
                     "entity reload with a spent ordinary budget still accepts precious gifts");
             clearCooldown(doll, "giftCooldown");
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKIE, 2));
             doll.acceptGift(owner);
-            check(owner.getMainHandItem().getCount() == 1 && doll.getGiftScore() == before + 5,
+            check(owner.getMainHandItem().getCount() == 1 && doll.getGiftScore() == before + 2,
                     "ordinary daily limit accepts without bond after precious gifts and cooldown expiry");
             level.getServer().getWorldData().overworldData().setGameTime(72_000);
             clearCooldown(doll, "patCooldown");
@@ -160,7 +160,7 @@ public final class TwoIInteractionChecks {
             doll.acceptGift(owner);
             check(doll.getGiftScore() == 100 && owner.getMainHandItem().getCount() == 2,
                     "full bond refuses precious gifts without consuming them");
-            com.mojang.logging.LogUtils.getLogger().info("REGRESSION 2i gifts: unlimited consecutive +5 precious gifts, ordinary cooldown/day budget isolation, item/entity reload, negative gifts and full-bond preservation passed");
+            com.mojang.logging.LogUtils.getLogger().info("REGRESSION 2i gifts: unlimited consecutive +2 precious gifts, ordinary cooldown/day budget isolation, item/entity reload, negative gifts and full-bond preservation passed");
 
             checkOwnership(level, doll, owner, guest);
             doll.keepInteraction(owner, true); doll.keepInteraction(guest, true);

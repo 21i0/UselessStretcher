@@ -1184,7 +1184,15 @@ public final class Network {
     private static void handleTwoIDollRemoteReclaim(
             net.neoforged.neoforge.network.handling.IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) return;
-        if (com.sorrowmist.useless.stretcher.content.entity.TwoIDollService.returnFromStarfield(player)) return;
+        if (!tryTwoIDollRemoteReclaim(player)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "msg.useless_stretcher.two_i.reclaim_not_found"), true);
+        }
+    }
+
+    /** Shared server entry for the original key and the combat doll's key. */
+    public static boolean tryTwoIDollRemoteReclaim(ServerPlayer player) {
+        if (com.sorrowmist.useless.stretcher.content.entity.TwoIDollService.returnFromStarfield(player)) return true;
         var start = player.getEyePosition();
         var direction = player.getLookAngle().normalize();
         com.sorrowmist.useless.stretcher.content.entity.TwoIDollEntity best = null;
@@ -1206,12 +1214,9 @@ public final class Network {
             best = doll;
             bestDistance = projection;
         }
-        if (best != null) {
-            best.reclaimRemote(player);
-        } else {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "msg.useless_stretcher.two_i.reclaim_not_found"), true);
-        }
+        if (best == null) return false;
+        best.reclaimRemote(player);
+        return true;
     }
 
     private static boolean hasLoadedLine(net.minecraft.server.level.ServerLevel level,

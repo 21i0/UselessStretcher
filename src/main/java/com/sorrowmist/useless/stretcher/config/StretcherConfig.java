@@ -29,6 +29,8 @@ public final class StretcherConfig {
     public static final ModConfigSpec.BooleanValue SERVER_USEFUL_ARMOR_ENABLE;
     public static final ModConfigSpec.BooleanValue SERVER_USEFUL_ARMOR_RECIPES;
     public static final ModConfigSpec.BooleanValue SERVER_STARFIELD_INVITATION;
+    public static final ModConfigSpec.IntValue SERVER_DOLL_BOND_GAIN;
+    public static final ModConfigSpec.IntValue SERVER_DOLL_PRECIOUS_GIFT_BOND_GAIN;
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -138,6 +140,14 @@ public final class StretcherConfig {
                         "关闭只阻止新的进入，不删除好感、邀请或奖励记录；庭院内玩家仍可安全返回。")
                 .translation("useless_stretcher.configuration.two_i.starfield_invitation")
                 .define("starfield_invitation", true);
+        SERVER_DOLL_BOND_GAIN = BUILDER
+                .comment("2i 摸头、闲聊、友善剧情选项、陪伴及普通礼物每次获得的好感度。")
+                .translation("useless_stretcher.configuration.two_i.bond_gain")
+                .defineInRange("bond_gain", 1, 1, 100);
+        SERVER_DOLL_PRECIOUS_GIFT_BOND_GAIN = BUILDER
+                .comment("2i 每件珍贵礼物获得的好感度。龙蛋按普通礼物处理。")
+                .translation("useless_stretcher.configuration.two_i.precious_gift_bond_gain")
+                .defineInRange("precious_gift_bond_gain", 2, 1, 100);
         BUILDER.pop();
 
         BUILDER.translation("useless_stretcher.configuration.recipe_compat").push("recipe_compat");
@@ -243,6 +253,14 @@ public final class StretcherConfig {
 
     public static boolean usefulArmorEnabled() {
         return value(SERVER_USEFUL_ARMOR_ENABLE);
+    }
+
+    public static int dollBondGain() {
+        return value(SERVER_DOLL_BOND_GAIN);
+    }
+
+    public static int dollPreciousGiftBondGain() {
+        return value(SERVER_DOLL_PRECIOUS_GIFT_BOND_GAIN);
     }
 
     public static boolean starfieldInvitationEnabled() {

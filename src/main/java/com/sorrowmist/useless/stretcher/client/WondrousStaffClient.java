@@ -66,7 +66,8 @@ public final class WondrousStaffClient {
         if (StretcherKeyBindings.STANDALONE_TELEPORT.consumeClick()) {
             Network.sendStandaloneTeleport();
         }
-        if (StretcherKeyBindings.TWO_I_REMOTE_RECLAIM.consumeClick()) {
+        if (StretcherKeyBindings.TWO_I_REMOTE_RECLAIM != null
+                && StretcherKeyBindings.TWO_I_REMOTE_RECLAIM.consumeClick()) {
             Network.sendTwoIDollRemoteReclaim();
         }
         if (StretcherKeyBindings.WONDROUS_STAFF_TIME_STOP.consumeClick()) {

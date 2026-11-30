@@ -158,7 +158,7 @@ public class WondrousStaffItem extends EndlessBeafItem {
         InteractionResult apotheosis = selectApotheosisTable(stack, ctx);
         if (apotheosis != InteractionResult.PASS) return apotheosis;
         if (RangeAccelerationSettings.filterMarkingMode(stack)) return InteractionResult.FAIL;
-        InteractionResult brush = StaffBrushHelper.tryBrush(stack, ctx);
+        InteractionResult brush = StaffBrushHelper.tryBrush(ctx);
         if (brush != InteractionResult.PASS) return brush;
         Player player = ctx.getPlayer();
         if (isEnabledLightningRodTarget(stack, ctx)) {
@@ -186,7 +186,7 @@ public class WondrousStaffItem extends EndlessBeafItem {
         InteractionResult apotheosis = selectApotheosisTable(ctx.getItemInHand(), ctx);
         if (apotheosis != InteractionResult.PASS) return apotheosis;
         if (RangeAccelerationSettings.filterMarkingMode(ctx.getItemInHand())) return InteractionResult.FAIL;
-        InteractionResult brush = StaffBrushHelper.tryBrush(ctx.getItemInHand(), ctx);
+        InteractionResult brush = StaffBrushHelper.tryBrush(ctx);
         if (brush != InteractionResult.PASS) return brush;
         Player player = ctx.getPlayer();
         if (isEnabledLightningRodTarget(ctx.getItemInHand(), ctx)) {

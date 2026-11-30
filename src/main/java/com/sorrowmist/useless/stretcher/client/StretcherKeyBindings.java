@@ -1,5 +1,6 @@
 package com.sorrowmist.useless.stretcher.client;
 
+import com.sorrowmist.useless.stretcher.compat.CombatDollRecallCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
@@ -22,7 +23,8 @@ public final class StretcherKeyBindings {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_P,
             CATEGORY);
-    public static final KeyMapping TWO_I_REMOTE_RECLAIM = new KeyMapping(
+    // Constructing a KeyMapping also inserts it into Minecraft's key lookup.
+    public static final KeyMapping TWO_I_REMOTE_RECLAIM = CombatDollRecallCompat.usesCombatDollKey() ? null : new KeyMapping(
             "key.useless_stretcher.two_i_remote_reclaim",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_B,

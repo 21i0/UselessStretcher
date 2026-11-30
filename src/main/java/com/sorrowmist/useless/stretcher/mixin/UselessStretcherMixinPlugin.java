@@ -1,5 +1,6 @@
 package com.sorrowmist.useless.stretcher.mixin;
 
+import com.sorrowmist.useless.stretcher.compat.CombatDollRecallCompat;
 import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -15,6 +16,9 @@ public final class UselessStretcherMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".CombatDollRecallMixin")) {
+            return CombatDollRecallCompat.usesCombatDollKeyDuringLoading();
+        }
         if (mixinClassName.endsWith(".CatalogJeiLookupMixin") || mixinClassName.endsWith(".CatalogJeiGuiMixin")
                 || mixinClassName.endsWith(".CatalogJeiBuildTimingMixin")
                 || mixinClassName.endsWith(".CatalogJeiIndexTimingMixin")) {
@@ -48,6 +52,9 @@ public final class UselessStretcherMixinPlugin implements IMixinConfigPlugin {
             return true;
         }
         if (mixinClassName.endsWith(".OccultismRitualClockMixin")) return isModLoadedEarly("occultism");
+        if (mixinClassName.endsWith(".LootrStaffBrushableMixin")) {
+            return "1.21.1-1.11.38.127".equals(modVersionEarly("lootr"));
+        }
         if (mixinClassName.endsWith(".StaffRadiationShieldingMixin") || mixinClassName.endsWith(".StaffRadiationEntityMixin"))
             return isModLoadedEarly("mekanism");
         if (mixinClassName.endsWith(".TwoIArsRitualMixin") || mixinClassName.endsWith(".TwoIArsJarMixin"))
